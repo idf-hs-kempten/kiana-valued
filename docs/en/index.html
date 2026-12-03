@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="VALUED: an autonomous CAD agent that estimates unit prices for manufactured parts from STEP files and technical drawings, calibrated on few-shot reference costings.">
+  <meta name="keywords" content="VALUED, KIANA, cost estimation, costing, LLM agent, CAD, few-shot">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- English version of ../index.html: same structure and section ids, shared static/, data/ and index.js.
+       Privacy: the page loads nothing from other servers; see README.md before changing the policy below. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>KIANA · VALUED: Vision Agent with Few-Shot Learning for Unit-cost Estimation of Designs</title>
+
+  <link rel="stylesheet" href="../static/css/fonts.css">
+  <link rel="stylesheet" href="../static/css/bulma.min.css">
+  <link rel="stylesheet" href="../static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="../static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="../static/css/academicons.min.css">
+  <link rel="stylesheet" href="../static/css/index.css?v=29">
+  <link rel="stylesheet" href="../static/css/run-code.css?v=5">
+  <link rel="icon" href="../static/images/favicon.svg">
+  <link rel="alternate" hreflang="de" href="https://idf-hs-kempten.github.io/kiana-valued/index.html">
+  <link rel="alternate" hreflang="en" href="https://idf-hs-kempten.github.io/kiana-valued/en/index.html">
+
+  <script defer src="../static/js/fontawesome.all.min.js"></script>
+  <script src="../static/js/bulma-carousel.min.js"></script>
+  <script src="../static/js/config.js?v=7"></script>
+  <script src="../static/js/index.js?v=27"></script>
+</head>
+<body class="has-navbar-fixed-top">
+
+<!-- ============================================================ navigation -->
+<nav class="navbar is-fixed-top site-nav" role="navigation" aria-label="Site navigation">
+  <div class="container is-max-desktop">
+    <div class="navbar-brand">
+      <a class="navbar-item nav-brand" href="#top">KIANA <span>· VALUED</span></a>
+      <!-- Language switch: plain links to the other page; index.js keeps the current section. -->
+      <a class="navbar-item lang-switch is-hidden-desktop" href="../index.html" lang="de" hreflang="de" aria-label="DE – Deutsch">DE</a>
+      <a role="button" class="navbar-burger" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </a>
+    </div>
+    <div class="navbar-menu" id="site-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#problem">Problem</a>
+        <a class="navbar-item" href="#methode">Method</a>
+        <a class="navbar-item" href="#daten">Data</a>
+        <a class="navbar-item" href="#ergebnisse">Results</a>
+        <a class="navbar-item" href="#lauf">Agent in action</a>
+        <a class="navbar-item" href="#entdecken">Explore</a>
+        <a class="navbar-item" href="#grenzen">Limitations</a>
+        <a class="navbar-item" href="#begriffe">Glossary</a>
+        <a class="navbar-item lang-switch is-hidden-touch" href="../index.html" lang="de" hreflang="de" aria-label="DE – Deutsch">DE</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================ hero -->
+<section class="hero" id="top">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <p class="publication-eyebrow">Research project</p>
+          <h1 class="title is-1 publication-title">KIANA</h1>
+          <h2 class="subtitle is-3 publication-subtitle"><strong>VALUED</strong>: <span class="acro">V</span>ision <span class="acro">A</span>gent with
+            <abbr title="Few-shot: the model learns from a few solved examples, here five parts that have already been costed.">Few-Shot</abbr>
+            <span class="acro">L</span>earning for <span class="acro">U</span>nit&#8209;cost <span class="acro">E</span>stimation of <span class="acro">D</span>esigns</h2>
+          <p class="plain-lead">An AI agent estimates the unit price of a part from its 3D model and drawing, learning from
+            five similar parts that the same company has already costed.</p>
+          <!-- <div class="is-size-5 publication-authors" id="authors"></div>
+          <div class="is-size-6 publication-affiliations" id="affiliations"></div>
+          <div class="publication-venue" id="venue"></div> -->
+
+          <!-- <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="#" data-link="paper" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" data-link="arxiv" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" data-link="code" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#" data-link="data" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="far fa-images"></i></span>
+                  <span>Data</span>
+                </a>
+              </span>
+            </div>
+          </div> -->
+
+          <div class="tldr" aria-label="The method in one line">
+            <span class="chip chip-dark">VALUED</span><span class="op">=</span>
+            <span class="chip"><abbr title="Sandbox: an isolated virtual machine in which the agent runs code.">Sandbox</abbr> tools</span><span class="op">+</span>
+            <span class="chip">Geometric search</span><span class="op">+</span>
+            <span class="chip">Costings as code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ teaser -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="teaser-figure">
+        <div class="teaser-flow">
+          <div class="teaser-inputs">
+            <div class="input-group">
+              <p class="group-label">Part to be costed</p>
+              <div class="input-pair">
+                <div class="input-tile tile-step">
+                  <img src="../static/images/teaser/part.png" alt="3D model of the part to be costed">
+                  <strong>3D model</strong>
+                  <small>STEP file</small>
+                </div>
+                <div class="input-tile tile-drawing">
+                  <img src="../static/images/teaser/drawing.png" alt="Technical drawing of the part to be costed">
+                  <strong>Technical drawing</strong>
+                  <small>Tolerances, surfaces</small>
+                </div>
+              </div>
+            </div>
+            <div class="input-group group-refs">
+              <p class="group-label">5 costed reference parts · same company</p>
+              <div class="ref-strip">
+                <div class="ref-mini">
+                  <img src="../static/images/teaser/reference_1.png" alt="Reference part 1">
+                  <span class="calc-lines"><i></i><i></i><i></i></span>
+                  <b>176.54 €</b>
+                </div>
+                <div class="ref-mini">
+                  <img src="../static/images/teaser/reference_2.png" alt="Reference part 2">
+                  <span class="calc-lines"><i></i><i></i><i></i></span>
+                  <b>173.81 €</b>
+                </div>
+                <div class="ref-mini">
+                  <img src="../static/images/teaser/reference_3.png" alt="Reference part 3">
+                  <span class="calc-lines"><i></i><i></i><i></i></span>
+                  <b>151.33 €</b>
+                </div>
+                <div class="ref-mini">
+                  <img src="../static/images/teaser/reference_4.png" alt="Reference part 4">
+                  <span class="calc-lines"><i></i><i></i><i></i></span>
+                  <b>150.53 €</b>
+                </div>
+                <div class="ref-mini">
+                  <img src="../static/images/teaser/reference_5.png" alt="Reference part 5">
+                  <span class="calc-lines"><i></i><i></i><i></i></span>
+                  <b>280.34 €</b>
+                </div>
+              </div>
+              <p class="group-note">each with its real costing</p>
+            </div>
+          </div>
+          <div class="teaser-arrows" aria-hidden="true">
+            <div class="teaser-arrow"><span></span></div>
+            <div class="teaser-arrow"><span></span></div>
+          </div>
+          <div class="teaser-card teaser-agent">
+            <img class="agent-icon" src="../static/images/teaser/agent.png" alt="" aria-hidden="true">
+            <strong>Sandbox agent</strong>
+            <ol class="agent-steps">
+              <li>render &amp; look</li>
+              <li>read the drawing</li>
+              <li>measure the B-rep</li>
+              <li>evaluate 5 references</li>
+              <li>compute costs</li>
+            </ol>
+            <div class="agent-models" aria-label="Models used">
+              <span>Qwen3.6 27B</span><span>Qwen3.8 27B</span>
+            </div>
+          </div>
+          <div class="teaser-arrow teaser-arrow-out" aria-hidden="true"><span></span></div>
+          <div class="teaser-card teaser-output">
+            <small>Unit price</small>
+            <span class="price">152.70 €</span>
+            <small>for 1 piece</small>
+          </div>
+        </div>
+      </div>
+      <h2 class="subtitle has-text-centered">
+        <span class="dnerf">VALUED</span> turns a CAD part and its drawing into a unit price, calibrated on five parts the same company has already costed, entirely inside a sandbox.
+      </h2>
+
+      <div class="columns key-numbers" id="key-numbers"></div>
+      <p class="key-footnote">* Largest number in one experiment. Because of filtering, each experiment evaluates a different number of parts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ abstract -->
+<section class="section" id="kurzfassung">
+  <div class="container is-max-desktop">
+    <p class="kicker">Summary</p>
+    <div class="content abstract">
+      <p>An AI agent estimates unit prices of real parts: it reads the 3D model and the drawing, measures the part with code
+        and transfers the costing of five similar parts that the same company has already costed. On parts from three
+        manufacturing companies, its median deviation from the company's price is 23%; a language model that only gets the
+        3D model as text is at 67%. The big step comes from the similar parts, not from more information about the part
+        itself.</p>
+      <details class="more">
+        <summary>How we went about it</summary>
+        <p>We give a language model more information step by step: first only the STEP file as text or the drawing as an
+          image, then order data, then an automatically optimised prompt, and finally an agent that runs code itself in an
+          isolated sandbox, renders the part and measures it. In the last step the agent gets the five geometrically most
+          similar parts of the same company, each with its costing as runnable Python code.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ problem -->
+<section class="section" id="problem">
+  <div class="container is-max-desktop">
+    <p class="kicker">Problem</p>
+    <h2 class="title is-3">The price is in the drawing, not in the geometry</h2>
+    <div class="columns">
+      <div class="column"><div class="card-lite">
+        <span class="icon-bubble"><i class="fas fa-cube"></i></span>
+        <h3>Geometry</h3><p class="muted">Volume, faces, setups</p>
+        <p>The STEP file fixes the shape and with it the material volume and the number of setups.</p>
+      </div></div>
+      <div class="column"><div class="card-lite">
+        <span class="icon-bubble"><i class="fas fa-ruler-combined"></i></span>
+        <h3>Drawing</h3><p class="muted">Tolerances, surface finish</p>
+        <p>Tolerances and surface finish are major cost drivers, and they are only in the drawing.</p>
+      </div></div>
+      <div class="column"><div class="card-lite">
+        <span class="icon-bubble"><i class="fas fa-industry"></i></span>
+        <h3>Company</h3><p class="muted">Hourly rates, costing practice</p>
+        <p>Every company books different processes and minutes, so the same part has different prices.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ method -->
+<section class="section" id="methode">
+  <div class="container is-max-desktop">
+    <p class="kicker">Method</p>
+    <h2 class="title is-3">From raw STEP text to the few-shot agent</h2>
+    <div class="columns is-multiline">
+      <div class="column is-half"><div class="panel-lite">
+        <div class="panel-head">
+          <h3><span class="tag-letter">(a)</span> Experiment stages</h3>
+          <p class="ladder-legend" aria-hidden="true"><i class="dot is-new"></i> first use <i class="dot is-used"></i> used</p>
+        </div>
+        <div class="ladder-matrix">
+          <div class="ladder-labels" aria-hidden="true">
+            <span></span><span>STEP as text</span><span>Drawing</span><span>Metadata</span>
+            <span><abbr title="GEPA: automatic prompt optimisation in which a language model rewrites the prompt based on its own errors.">GEPA</abbr> prompt</span><span>STEP via code</span><span>Few-shot parts</span><span>Qwen3.8 27B</span>
+          </div>
+          <div class="ladder-cols" id="ladder-row" role="tablist" aria-label="Experiments" aria-describedby="ladder-hint"></div>
+        </div>
+        <div class="phase-detail" id="ladder-detail" role="tabpanel">
+          <div class="detail-head">
+            <p class="tab-hint" id="ladder-hint"><i class="far fa-hand-pointer" aria-hidden="true"></i>
+              Click a column<span class="tab-keys"> · ← →</span></p>
+            <p class="phase-title" id="ladder-title">Experiment 1 · STEP text</p>
+          </div>
+          <p class="phase-text" id="ladder-text">The raw STEP file as text in a single prompt, without further context.</p>
+        </div>
+      </div></div>
+      <div class="column is-half"><div class="panel-lite">
+        <h3><span class="tag-letter">(b)</span> Similar parts + costings as code</h3>
+        <div class="retrieval-row">
+          <div class="retrieval-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>cos ≥ 0.8?</b></div>
+          <pre class="code-mini">def costs(quantity):
+  material = ...
+  process += 4*65/quantity
+  return material, process, other</pre>
+        </div>
+        <p>The five geometrically most similar parts of the same company, each with its real costing as runnable Python.
+          Similarities below 0.8 are marked as a rough guide only.</p>
+        <p class="memory-row"><span>Per reference part</span>
+          <code>Costing</code><code>Order data</code><code>3D model</code><code>Drawing</code>
+        </p>
+      </div></div>
+      <div class="column is-full more-row">
+        <button class="more-toggle" type="button" aria-expanded="false" aria-controls="method-c method-d">More details:
+          the agent's workflow and tool package</button>
+      </div>
+      <div class="column is-half" id="method-c" hidden><div class="panel-lite">
+        <h3><span class="tag-letter">(c)</span> Sandbox agent, phases 0 to 9</h3>
+        <div class="phase-row" id="phase-row" role="tablist" aria-label="Phases of the agent" aria-describedby="phase-hint"></div>
+        <div class="phase-detail" id="phase-detail" role="tabpanel">
+          <div class="detail-head">
+            <p class="tab-hint" id="phase-hint"><i class="far fa-hand-pointer" aria-hidden="true"></i>
+              Click a phase<span class="tab-keys"> · ← →</span></p>
+            <p class="phase-title" id="phase-title"></p>
+          </div>
+          <p class="phase-text" id="phase-text"></p>
+        </div>
+        <p class="memory-row"><span>Memory in files</span>
+          <code>Plan</code><code>Requirements</code><code>Findings</code><code>Notes per reference part</code><code>Metrics</code>
+        </p>
+      </div></div>
+      <div class="column is-half" id="method-d" hidden><div class="panel-lite">
+        <h3><span class="tag-letter">(d)</span> Framework from agent code</h3>
+        <div class="distill-flow" aria-hidden="true">
+          <div class="distill-runs">
+            <span class="run-card"><b>Run 1</b><i></i><i></i></span>
+            <span class="run-card"><b>Run 2</b><i></i><i></i></span>
+            <span class="run-card"><b>Run n</b><i></i><i></i></span>
+          </div>
+          <span class="distill-step"><span class="step-label">merged</span> <i class="fas fa-arrow-right"></i></span>
+          <span class="distill-pkg"><code>step_2_aag</code><small>Python package</small></span>
+          <span class="distill-step"><span class="step-label">import</span> <i class="fas fa-arrow-right"></i></span>
+          <span class="distill-agent"><img src="../static/images/teaser/agent.png" alt=""><small>Agent</small></span>
+        </div>
+        <p class="cap-label">Ready-made functions for the agent</p>
+        <div class="cap-chips">
+          <span>Volume &amp; mass</span><span>Bounding box</span><span>Face &amp; edge types</span>
+          <span>Coaxial holes</span><span>Wall thickness</span><span>Symmetry</span><span>Topology</span>
+          <span>Face graph (AAG)</span>
+        </div>
+        <p class="cap-extra">plus tools that output the 3D model and the drawing as images</p>
+        <p>Written by the Qwen agents themselves and only merged into a package by us: the agent calls ready-made
+          functions instead of starting from scratch in every run.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ data and metrics -->
+<section class="section" id="daten">
+  <div class="container is-max-desktop">
+    <p class="kicker">Data and measurement</p>
+    <h2 class="title is-3">Real parts, real costings, one error measure per part</h2>
+    <div class="columns">
+      <div class="column"><div class="card-lite">
+        <span class="icon-bubble"><i class="fas fa-database"></i></span>
+        <h3>Data</h3><p class="muted">318 single parts, three manufacturing companies</p>
+        <p>Each part has a 3D model (STEP) and the unit price the company costed for one to five order quantities; this
+          price is the actual value. We only included single parts with exactly one solid body, unambiguous geometry, a
+          valid price and at least one process step. 300 parts have exactly one technical drawing; all experiments with a
+          drawing or an agent run on them. The companies stay anonymous (Company A, B, C).</p>
+      </div></div>
+      <div class="column"><div class="card-lite">
+        <span class="icon-bubble"><i class="fas fa-percent"></i></span>
+        <h3>Metrics</h3><p class="muted">Median APE and median AE over all unit prices</p>
+        <p>For each order quantity we compare the estimated and the costed unit price. The <strong>APE</strong> is the
+          deviation in percent of the actual price, the <strong>AE</strong> the deviation in euros. We show the
+          <strong>median</strong> over all unit prices of an experiment (median APE, median AE): single prices with errors
+          of several hundred percent would otherwise shift the mean strongly. n counts the parts.</p>
+      </div></div>
+    </div>
+    <details class="more">
+      <summary>Why the number of parts varies between experiments</summary>
+      <p>Every part for which an experiment returns a valid price is counted. In 1 and 2, 87 STEP files as text are longer
+          than the model's context window (262,144 tokens). 3 and 3.1 are only evaluated on the held-out test split, because
+          GEPA optimises the prompt on the remaining parts. For the agents, parts for which no valid price was submitted are
+          missing. Models: Qwen3.6 27B, in 5.1 Qwen3.8 27B.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ results: ladder -->
+<section class="section" id="ergebnisse">
+  <div class="container is-max-desktop">
+    <p class="kicker">Results</p>
+    <div class="heading-row">
+      <h2 class="title is-3">Only the reference parts halve the error</h2>
+      <div class="buttons has-addons metric-toggle" id="metric-toggle" role="tablist" aria-label="Metric">
+        <button class="button is-rounded is-selected" role="tab" data-metric="APE" aria-selected="true">Median APE</button>
+        <button class="button is-rounded" role="tab" data-metric="AE" aria-selected="false">Median AE</button>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <span class="muted" id="ladder-caption"></span>
+        <span class="legend-human"><i></i>Human estimators: pre- vs. post-calculation, other parts</span>
+      </div>
+      <div id="ladder-chart" class="chart"></div>
+    </div>
+    <p class="chart-note">A unit price is the price of a part for one requested lot size. Each bar is the median error over
+      all validly evaluated unit prices of an experiment; n below it counts the parts.<span id="lots-note"></span> The
+      biggest jump comes from the reference parts (experiment 4 → 5): the agent now sees how the company costs.
+      <strong>The dashed line measures something else:</strong> for <span id="human-count">31 other parts</span>,
+      experienced estimators' pre-calculations were compared with the actual costs after production (post-calculation),
+      also per unit price. It shows the order of magnitude of human estimation errors but is not a direct comparison. It is
+      missing for the median AE, because the error in euros depends on the price level of the parts.</p>
+  </div>
+</section>
+
+<!-- ============================================================ results: distribution -->
+<section class="section" id="verteilung">
+  <div class="container is-max-desktop">
+    <p class="kicker">Results</p>
+    <h2 class="title is-3">The few-shot agent is rarely far off</h2>
+    <div class="columns">
+      <div class="column is-7"><div class="chart-card is-centered-chart">
+        <div id="cdf-chart" class="chart"></div>
+      </div></div>
+      <div class="column is-5" id="company-cards"></div>
+    </div>
+    <p class="chart-note">Left: each line shows which share of the unit prices has at most the percentage error on the
+      x-axis; the higher the line, the better. For the few-shot agent, 54% of the unit prices are within 25% error, for the
+      language model with STEP text 18%. Right: median APE per company; the few-shot agent is the most accurate approach
+      at all three companies.</p>
+  </div>
+</section>
+
+<!-- ============================================================ agent run (data/run.json, scripts/export_run.py) -->
+<section class="section" id="lauf">
+  <div class="container is-max-desktop">
+    <p class="kicker">Agent in action</p>
+    <h2 class="title is-3">How the agent costs a part, step by step</h2>
+    <p class="run-intro">A real, complete run from MLflow, set up as in experiment 5.1: the agent costs
+      <strong>bracket-373</strong> from the public dataset (see “Explore”), with five similar parts and their example
+      costings as reference. Every tool call is included, errors and their correction too. The agent's reasoning is shown
+      in the original English.</p>
+    <div class="run-stats" id="run-stats"></div>
+    <p class="run-label-row">Phases in the order of the run, width by duration. The plan is 0 to 9.</p>
+    <div class="run-phasebar" id="run-phasebar"></div>
+    <div class="buttons has-addons run-tabs" id="run-tabs" role="tablist" aria-label="View of the run">
+      <button class="button is-rounded is-selected" role="tab" aria-selected="true" aria-controls="run-steps" id="run-tab-steps">Steps</button>
+      <button class="button is-rounded" role="tab" aria-selected="false" aria-controls="run-files" id="run-tab-files" tabindex="-1">Files</button>
+      <button class="button is-rounded" role="tab" aria-selected="false" aria-controls="run-images" id="run-tab-images" tabindex="-1">Images</button>
+    </div>
+    <div class="run-panel" id="run-steps" role="tabpanel" aria-labelledby="run-tab-steps"></div>
+    <div class="run-panel" id="run-files" role="tabpanel" aria-labelledby="run-tab-files" hidden></div>
+    <div class="run-panel" id="run-images" role="tabpanel" aria-labelledby="run-tab-images" hidden></div>
+  </div>
+</section>
+
+<!-- ============================================================ part explorer -->
+<section class="section" id="entdecken">
+  <div class="container is-max-desktop">
+    <p class="kicker">Explore</p>
+    <h2 class="title is-3">The geometry search finds parts of the same type</h2>
+    <p class="muted"><strong>Demo on public data.</strong> Choose a part: its nearest neighbours appear next to it, sorted by
+      the cosine similarity of the geometry embeddings. Dashed: similarity below 0.80.</p>
+    <div id="parts-carousel" class="carousel results-carousel"></div>
+    <div class="part-detail" id="part-detail">
+      <div class="columns">
+        <div class="column is-4">
+          <div class="media-slot" id="part-render">Rendering</div>
+          <p class="detail-title has-text-centered" id="part-name"></p>
+        </div>
+        <div class="column">
+          <h3 class="detail-title">Most similar parts</h3>
+          <div class="ref-row" id="part-refs"></div>
+        </div>
+      </div>
+    </div>
+    <p class="source-note">Source of the parts: dataset from Q. Zou and L. Zhu, “Bringing attention to CAD: Boundary
+      representation learning via transformer”, <i>Computer-Aided Design</i>, 103940, 2025. We generated the renderings
+      from the STEP files of this dataset; the geometry embedding and the similarity search are our own work.</p>
+  </div>
+</section>
+
+<!-- ============================================================ limitations -->
+<section class="section" id="grenzen">
+  <div class="container is-max-desktop">
+    <p class="kicker">Limitations</p>
+    <h2 class="title is-3">What the agent does not see yet</h2>
+    <div class="content">
+      <ul>
+        <li>The reference parts are selected by geometric similarity only. Manufacturing-relevant information from the
+          drawing, such as tolerances, surface finish, coatings or heat treatments, does not enter the selection. The agent
+          only reads this information from the drawings afterwards, for its own part as for the reference parts.</li>
+        <li>Almost all parts are costed for a single order quantity only, in the median for at most two pieces. Whether the
+          agent spreads setup costs correctly over the quantity for larger batches is therefore hardly tested.</li>
+        <li>The runs are not deterministic: if the same part is costed twice, the agent can arrive at different prices. This
+          is no different in practice, since two estimators at the same company rarely rate a part the same either. We have
+          not yet measured how large the spread is for the agent, because each part was costed only once per experiment.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ glossary -->
+<section class="section" id="begriffe">
+  <div class="container is-max-desktop">
+    <p class="kicker">Glossary</p>
+    <h2 class="title is-3">Briefly explained</h2>
+    <details class="more">
+      <summary>Show terms</summary>
+    <dl class="glossary">
+      <dt>STEP</dt><dd>Exchange format for 3D models (ISO 10303). The file is text and describes the exact geometry.</dd>
+      <dt>B-rep</dt><dd>Boundary representation: the part as the set of its faces, edges and vertices, as stored in the STEP file.</dd>
+      <dt>AAG</dt><dd>Attributed adjacency graph: a graph in which every face is a node and neighbouring faces are connected. Holes, pockets and steps can be read from it.</dd>
+      <dt>Technical drawing</dt><dd>The 2D drawing of the part with dimensions, tolerances, surface finish and material. This information is not in the 3D model.</dd>
+      <dt>Zero-shot / few-shot</dt><dd>Zero-shot: the model estimates without examples. Few-shot: it gets solved examples, here five parts of the same company that have already been costed.</dd>
+      <dt>GEPA</dt><dd>Method for automatic prompt optimisation: a language model analyses the errors of the current prompt and rewrites it step by step.</dd>
+      <dt>Agent, sandbox</dt><dd>An agent is a language model that calls tools itself, here Python and the shell. The sandbox is an isolated virtual machine in which it can do so without access to other systems.</dd>
+      <dt>Geometry embedding, cosine similarity</dt><dd>Each 3D model is translated into a vector of numbers. The cosine similarity of two vectors (up to 1) measures how similar the shapes are; the search runs only within the same company.</dd>
+      <dt>Quantity breaks</dt><dd>Unit prices for different order quantities. Setup costs are spread over more parts, so the unit price falls with the quantity.</dd>
+      <dt>Pre- and post-calculation</dt><dd>Pre-calculation: cost estimate before production, the basis of the quote. Post-calculation: actual costs after production.</dd>
+      <dt>Context window</dt><dd>The largest amount of text a language model can process at once, measured in tokens (word pieces).</dd>
+      <dt>Qwen</dt><dd>Open language models; we use variants with 27 billion parameters that run on our own servers.</dd>
+    </dl>
+    </details>
+  </div>
+</section>
+
+<!-- ============================================================ about -->
+<section class="section" id="projekt">
+  <div class="container is-max-desktop">
+    <p class="kicker">Project</p>
+    <h2 class="title is-3">About the project</h2>
+    <div class="content">
+      <p>KIANA is a research project of the IDF · Institut für Datenoptimierte Fertigung (Institute for Data-Optimised
+        Manufacturing) at Kempten University of Applied Sciences. The IDF is the Technology Transfer Centre (TTZ) Kaufbeuren,
+        a research centre of Kempten University of Applied Sciences in Kaufbeuren.</p>
+      <p>Questions about the project are answered by the IDF: <a href="mailto:idf@hs-kempten.de">idf@hs-kempten.de</a></p>
+      <p><a href="https://www.hs-kempten.de/forschung/forschungsinstitute/idf-das-institut" hreflang="de">More about the IDF
+        on the website of Kempten University of Applied Sciences (in German)</a></p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <div class="funding">
+            <!-- Official funding logos, unmodified, as delivered by the funding body. They stay hidden until the
+                 files exist in static/images/funding/ (see README.md, "Funding logos"). -->
+            <div class="funding-logos">
+              <img data-optional src="../static/images/funding/bmwe_logo.png"
+                   alt="Funded by: Federal Ministry for Economic Affairs and Energy on the basis of a decision by the German Bundestag">
+              <img data-optional src="../static/images/funding/zim_logo.png" alt="ZIM: Central Innovation Programme for SMEs">
+            </div>
+            <p>The research project is funded by the Federal Ministry for Economic Affairs and Energy (BMWE) on the basis of
+              a decision by the German Bundestag within the Central Innovation Programme for SMEs (ZIM).</p>
+          </div>
+          <p><strong>Acknowledgements.</strong> We thank our data partner and the participating manufacturing companies
+            for the costing data.</p>
+          <p>
+            This website is licensed under
+            <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/deed.en">Creative Commons CC BY-SA 4.0</a>.
+            It is based on the project page template of <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+          </p>
+          <!-- Contact: always visible, also while config.js has anonymous: true. -->
+          <p class="legal-links">
+            <span>Contact: <a href="mailto:idf@hs-kempten.de">idf@hs-kempten.de</a></span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
