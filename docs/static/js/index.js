@@ -6,6 +6,11 @@ var COLORS = {
   soft: "#9fd9df", line: "#d5e3e4", muted: "#5d6b6c",
 };
 var SVG_NS = "http://www.w3.org/2000/svg";
+// Icons as inline SVG (Font Awesome Free 5.15.1, CC BY 4.0); the icon library itself is not loaded.
+var ICONS = {
+  play: '<svg class="ico" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z"/></svg>',
+  pause: '<svg class="ico" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path fill="currentColor" d="M144 479H48c-26.5 0-48-21.5-48-48V79c0-26.5 21.5-48 48-48h96c26.5 0 48 21.5 48 48v352c0 26.5-21.5 48-48 48zm304-48V79c0-26.5-21.5-48-48-48h-96c-26.5 0-48 21.5-48 48v352c0 26.5 21.5 48 48 48h96c26.5 0 48-21.5 48-48z"/></svg>',
+};
 
 // ------------------------------------------------------------------ language
 // The page language comes from <html lang>: index.html is German, en/index.html English. Both pages share this
@@ -808,8 +813,7 @@ function autoplay(row, buttons, show, current, interval) {
   }
   function run() {
     halt();
-    toggle.innerHTML = playing ? '<i class="fas fa-pause" aria-hidden="true"></i> ' + tx("pause")
-                               : '<i class="fas fa-play" aria-hidden="true"></i> ' + tx("play");
+    toggle.innerHTML = playing ? ICONS.pause + " " + tx("pause") : ICONS.play + " " + tx("play");
     toggle.setAttribute("aria-label", playing ? tx("pauseAria") : tx("playAria"));
     if (!playing || !visible) return;
     ticking = target(current());

@@ -248,6 +248,8 @@ body:not(.show-todo) .todo { display: none; }
 .card-lite { border: 1.5px solid var(--teal); border-radius: var(--radius); padding: 1.2rem; height: 100%; background: #fff; }
 .card-lite h3 { font-weight: 700; font-size: 1.1rem; margin-top: 0.6rem; }
 .card-lite .muted { font-size: 0.88rem; margin-bottom: 0.5rem; }
+/* inline SVG icons, sized like Font Awesome's svg-inline--fa: one em high, width from the viewBox */
+.ico { display: inline-block; height: 1em; width: auto; overflow: visible; vertical-align: -0.125em; }
 .icon-bubble {
   display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
   border-radius: 50%; background: var(--tint-2); border: 1.5px solid var(--teal); color: var(--petrol);
@@ -548,7 +550,7 @@ pre.code-mini { flex: 1; padding: 0.8rem 1rem; margin: 0; }
 .run-card i { height: 3px; border-radius: 2px; background: var(--teal-soft); }
 .run-card i + i { width: 70%; }
 .distill-step { display: flex; flex-direction: column; align-items: center; font-size: 0.68rem; color: var(--petrol); font-weight: 700; text-align: center; line-height: 1.2; }
-.distill-step svg, .distill-step i { margin-top: 0.15rem; }
+.distill-step svg { margin-top: 0.15rem; }
 .distill-pkg {
   display: flex; flex-direction: column; align-items: center; background: var(--deep); border-radius: 10px;
   padding: 0.55rem 0.7rem; box-shadow: 0 0 0 3px var(--highlight);
@@ -603,7 +605,7 @@ pre.code-mini { flex: 1; padding: 0.8rem 1rem; margin: 0; }
 .detail-head::after { content: ""; display: block; clear: both; }
 .panel-lite .detail-head p { margin: 0; }
 .tab-hint { font-size: 0.74rem; color: var(--petrol); opacity: 0.8; white-space: nowrap; }
-.tab-hint svg, .tab-hint i { margin-right: 0.2rem; }
+.tab-hint svg { margin-right: 0.2rem; }
 .tab-keys { display: none; }
 .panel-lite:has([role="tab"]:focus-visible) .tab-keys { display: inline; }   /* keyboard users only */
 
@@ -622,7 +624,7 @@ pre.code-mini { flex: 1; padding: 0.8rem 1rem; margin: 0; }
 }
 .autoplay-toggle:hover { background: var(--tint-2); }
 .autoplay-toggle:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
-.autoplay-toggle i, .autoplay-toggle svg { font-size: 0.65rem; margin-right: 0.15rem; }
+.autoplay-toggle svg { font-size: 0.65rem; margin-right: 0.15rem; }
 @media (prefers-reduced-motion: reduce) {
   .phase-detail::before { transition: none; }
 }
