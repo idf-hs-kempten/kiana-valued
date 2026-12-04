@@ -758,11 +758,29 @@ var PHASES = {
 // One tab pattern for (a) and (b): a row of buttons, one description box, roving tabindex,
 // arrow keys wrap around, Home and End jump to the ends. The box carries a notch that points at the
 // selected button, so it reads as belonging to the row above it.
+// The box is as high as its longest description at the current width, so the page below never jumps
+// while the tabs change (by hand or by autoplay).
 function setupTabs(row, buttons, titleEl, textEl, describe, start, interval) {
   var box = titleEl.closest(".phase-detail"), current = start;
   function placeNotch() {
     var b = buttons[current].getBoundingClientRect(), r = box.getBoundingClientRect();
     box.style.setProperty("--notch-x", Math.round(b.left + b.width / 2 - r.left) + "px");
+  }
+  function fill(i) {
+    var d = describe(i);
+    titleEl.textContent = d[0];
+    textEl.textContent = d[1];
+  }
+  // Writes every description once and keeps the tallest height; nothing is painted in between.
+  // Measured with subpixels and rounded up: offsetHeight rounds 158.47 down to 158, and the longest text
+  // would still push the page by half a pixel.
+  function reserveHeight() {
+    if (!box.offsetWidth) return;   // hidden (panel c starts collapsed): measured once it is shown
+    box.style.minHeight = "";
+    var tallest = 0;
+    buttons.forEach(function (b, k) { fill(k); tallest = Math.max(tallest, box.getBoundingClientRect().height); });
+    fill(current);
+    box.style.minHeight = Math.ceil(tallest) + "px";
   }
   function show(i) {
     current = i;
@@ -770,9 +788,7 @@ function setupTabs(row, buttons, titleEl, textEl, describe, start, interval) {
       b.setAttribute("aria-selected", k === i ? "true" : "false");
       b.setAttribute("tabindex", k === i ? "0" : "-1");
     });
-    var d = describe(i);
-    titleEl.textContent = d[0];
-    textEl.textContent = d[1];
+    fill(i);
     placeNotch();
   }
   row.addEventListener("click", function (e) {
@@ -790,6 +806,25 @@ function setupTabs(row, buttons, titleEl, textEl, describe, start, interval) {
   window.addEventListener("resize", placeNotch);
   show(start);
   autoplay(row, buttons, show, function () { return current; }, interval);
+
+  // Measure again when the line breaks can change: the box gets another width (window, panel shown),
+  // the play/pause button next to the title changes its width, or the web fonts arrive.
+  var toggle = box.querySelector(".autoplay-toggle"), widths = "";
+  function remeasure() {
+    var now = box.offsetWidth + "/" + (toggle ? toggle.offsetWidth : 0);
+    if (now === widths) return;   // only a height change (our own min-height): nothing to do
+    widths = now;
+    reserveHeight();
+  }
+  if ("ResizeObserver" in window) {
+    var observer = new ResizeObserver(remeasure);
+    observer.observe(box);
+    if (toggle) observer.observe(toggle);
+  } else {
+    window.addEventListener("resize", remeasure);
+  }
+  if (document.fonts) document.fonts.ready.then(function () { widths = ""; remeasure(); });
+  remeasure();
 }
 
 // Auto-advance, so the row reads as something to click and readers who never click still see every step.
